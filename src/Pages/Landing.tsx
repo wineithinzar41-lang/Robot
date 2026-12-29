@@ -1,23 +1,21 @@
-
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { 
-  Plane, 
-  Car, 
-  Building2, 
-  Compass, 
-  User, 
-  ShieldCheck, 
-  Clock, 
-  Headphones, 
-  Star, 
-  Users, 
-  Briefcase, 
-  Award, 
-  QrCode, 
-  Send, 
-  Calendar, 
-  Luggage, 
-  ChevronRight, 
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import {
+  Plane,
+  Car,
+  Building2,
+  Compass,
+  User,
+  ShieldCheck,
+  Clock,
+  Headphones,
+  Star,
+  Users,
+  Briefcase,
+  Award,
+  QrCode,
+  Send,
+  Calendar,
+  Luggage,
   Info,
   Phone,
   Mail,
@@ -26,8 +24,8 @@ import {
   SendHorizontal,
   ChevronDown,
   Menu,
-  X
-} from 'lucide-react';
+  X,
+} from "lucide-react";
 
 const SECTION_IDS = [
   "home",
@@ -43,9 +41,80 @@ type SectionId = (typeof SECTION_IDS)[number];
 const NAV_ITEMS: { label: string; id: SectionId }[] = [
   { label: "ပင်မစာမျက်နှာ", id: "home" },
   { label: "ဝန်ဆောင်မှုများ", id: "services" },
-  { label: "အခြားအကြောင်းများ", id: "information" },
+  { label: "အခြားအကြောင်းအရာများ", id: "information" },
   { label: "အမေးအဖြေများ", id: "faq" },
   { label: "ဆက်သွယ်ရန်", id: "contact" },
+];
+
+const SERVICES = [
+  {
+    title: "ခရီးသွား မိတ်ဆွေ",
+    desc: "နေရာဒေသဆိုင်ရာ အချက်အလက်များကို သိရှိနိုင်ခြင်း",
+    icon: Plane,
+    image: "/photo_2026-08-29_21-10-59.jpg",
+  },
+  {
+    title: "လေယာဉ်ဧည့်ကြို",
+    desc: "လေယာဉ်ခရီးစဉ်အချက်အလက်များနှင့် လမ်းညွှန်မှုပေးခြင်း",
+    icon: Car,
+    image: "/photo_2026-08-29_20-11-46.jpg",
+  },
+  {
+    title: "University of Computer Studies (Pyay)",
+    desc: "ကျောင်းတွင်း လမ်းညွှန်မှုများနှင့် သတင်းအချက်အလက်များ",
+    icon: Building2,
+    image: "/photo_2026-08-29_19-39-20.jpg",
+  },
+  {
+    title: "Tourist Guide",
+    desc: "ခရီးစဉ်ဆိုင်ရာ လမ်းညွှန်မှုများပေးခြင်း",
+    icon: Compass,
+    image: "/photo_2026-08-29_20-37-22.jpg",
+  },
+  {
+    title: "General Assistance",
+    desc: "အထွေထွေအကူအညီများ ပေးအပ်ခြင်း",
+    icon: User,
+    image:
+      "https://th.bing.com/th/id/OIP.serBYchfF6NI0GX2BRsj3wHaE8?w=231&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
+  },
+];
+
+const REGISTRATION_STEPS = [
+  { icon: QrCode, label: "QR Code စကန်ဖတ်ပါ" },
+  { icon: Send, label: "Bot နှင့် ဆက်သွယ်ပါ" },
+  { icon: Calendar, label: "Register လုပ်ပါ" },
+  { icon: Luggage, label: "ဝန်ဆောင်မှုများကို ရွေးချယ်ပါ" },
+];
+
+const FEATURES = [
+  {
+    icon: ShieldCheck,
+    title: "လုံခြုံစိတ်ချရမှု",
+    desc: "အချက်အလက်များကို လုံခြုံစွာ ထိန်းသိမ်းပေးခြင်း",
+  },
+  {
+    icon: Clock,
+    title: "အချိန်ကုန်သက်သာသော",
+    desc: "လျှင်မြန်စွာ ဝန်ဆောင်မှုပေးခြင်း",
+  },
+  {
+    icon: Headphones,
+    title: "24/7 အချိန်မရွေး",
+    desc: "အမြဲတမ်း အကူအညီပေးခြင်း",
+  },
+  {
+    icon: Star,
+    title: "အရည်အသွေးမြင့်မား",
+    desc: "အကောင်းဆုံး ဝန်ဆောင်မှု ပေးအပ်ခြင်း",
+  },
+];
+
+const STATS = [
+  { icon: Users, stat: "10,000+", label: "ကျေနပ်မှုရှိသော အသုံးပြုသူများ" },
+  { icon: Briefcase, stat: "5,000+", label: "တောင်ပြုခဲ့သော ခရီးစဉ်များ" },
+  { icon: Award, stat: "50+", label: "ဝန်ဆောင်မှုအမျိုးအစားများ" },
+  { icon: Star, stat: "4.9/5", label: "အသုံးပြုသူ သုံးသပ်ချက်များ" },
 ];
 
 const FAQS = [
@@ -78,6 +147,7 @@ export default function Landing() {
       : "home";
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const clickedSectionRef = useRef<SectionId | null>(null);
 
   useEffect(() => {
@@ -175,7 +245,10 @@ export default function Landing() {
         if (!scrollKeys.includes(keyboardEvent.key)) return;
 
         const target = keyboardEvent.target as Element | null;
-        if (keyboardEvent.key === " " && target?.closest("a, button, summary, input, textarea")) {
+        if (
+          keyboardEvent.key === " " &&
+          target?.closest("a, button, summary, input, textarea")
+        ) {
           return;
         }
       }
@@ -232,433 +305,708 @@ export default function Landing() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
-      
-      {/* 1. Navbar */}
-      <header className="sticky top-0 z-50 bg-white border-b border-slate-200 px-4 lg:px-12 py-3 flex items-center justify-between gap-2 shadow-sm">
-        <div className="flex items-center space-x-2 min-w-0">
-          <div className="w-8 h-8 shrink-0 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">
-            🤖
+    <div className="min-h-screen bg-slate-50 font-sans text-[#172033]">
+      <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/85 shadow-[0_1px_20px_rgba(15,23,42,0.04)] backdrop-blur-xl supports-[backdrop-filter]:bg-white/75">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-base shadow-lg shadow-blue-600/25">
+              🤖
+            </div>
+            <span className="min-w-0 truncate text-sm font-bold tracking-tight text-slate-900 sm:text-base lg:text-[15px] xl:text-base">
+              Tourism Assistant Robot
+            </span>
           </div>
-          <span className="font-bold text-sm sm:text-xl lg:text-lg xl:text-xl text-slate-800 min-w-0 truncate">
-            Tourism Assistant Robot
-          </span>
-        </div>
 
-        <nav className="hidden lg:flex items-center lg:space-x-4 xl:space-x-6 text-sm font-medium">
-          {NAV_ITEMS.map((item) => (
+          <nav className="hidden items-center gap-4 lg:flex xl:gap-6">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(event) => handleNavClick(event, item.id)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`relative whitespace-nowrap py-2 text-[13px] font-medium transition-colors duration-200 xl:text-sm ${
+                    isActive
+                      ? "font-semibold text-blue-600"
+                      : "text-slate-600 hover:text-blue-600"
+                  }`}
+                >
+                  {item.label}
+                  <span
+                    className={`absolute inset-x-0 -bottom-0.5 h-0.5 origin-left rounded-full bg-blue-600 transition-transform duration-300 ${
+                      isActive ? "scale-x-100" : "scale-x-0"
+                    }`}
+                    aria-hidden="true"
+                  />
+                </a>
+              );
+            })}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2">
             <a
-              key={item.id}
-              href={`#${item.id}`}
-              onClick={(event) => handleNavClick(event, item.id)}
-              aria-current={activeSection === item.id ? "page" : undefined}
-              className={
-                activeSection === item.id
-                  ? "text-blue-600 font-semibold border-b-2 border-blue-600 pb-1 whitespace-nowrap"
-                  : "text-slate-600 hover:text-blue-600 whitespace-nowrap"
-              }
+              href="#register"
+              onClick={(event) => handleNavClick(event, "register")}
+              aria-current={activeSection === "register" ? "true" : undefined}
+              className={`flex items-center gap-2 rounded-xl bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition-all duration-300 hover:bg-blue-700 sm:px-4 ${
+                activeSection === "register"
+                  ? "ring-2 ring-blue-300 ring-offset-2"
+                  : ""
+              }`}
             >
-              {item.label}
+              <Send className="h-4 w-4" />
+              <span className="hidden xl:inline">QR ဖြင့် Register</span>
+              <span className="sr-only xl:hidden">QR ဖြင့် Register</span>
             </a>
-          ))}
-        </nav>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <a
-            href="#register"
-            onClick={(event) => handleNavClick(event, "register")}
-            aria-current={activeSection === "register" ? "true" : undefined}
-            className={`bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 sm:px-4 py-2 rounded-lg flex items-center space-x-2 transition-all ${
-              activeSection === "register"
-                ? "ring-2 ring-blue-300 ring-offset-2"
-                : ""
-            }`}
-          >
-            <Send className="w-4 h-4" />
-            <span className="hidden xl:inline">QR ဖြင့် Register</span>
-            <span className="sr-only xl:hidden">QR ဖြင့် Register</span>
-          </a>
-
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-nav"
-            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav"
+              aria-label={
+                mobileMenuOpen
+                  ? "Close navigation menu"
+                  : "Open navigation menu"
+              }
+              className="rounded-xl p-2 text-slate-600 transition-colors hover:bg-slate-100 lg:hidden"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
+            </button>
+          </div>
         </div>
 
         {mobileMenuOpen && (
           <nav
             id="mobile-nav"
-            className="lg:hidden absolute left-0 right-0 top-full bg-white border-b border-slate-200 shadow-lg px-4 py-3 flex flex-col gap-1"
+            className="menu-enter absolute inset-x-0 top-full max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-slate-200 bg-white px-4 py-3 shadow-xl shadow-slate-900/10 lg:hidden"
           >
-            {NAV_ITEMS.map((item) => (
+            <div className="mx-auto flex max-w-7xl flex-col gap-1">
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={(event) => handleNavClick(event, item.id)}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-blue-50 font-semibold text-blue-600"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-blue-600"
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
               <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={(event) => handleNavClick(event, item.id)}
-                aria-current={activeSection === item.id ? "page" : undefined}
-                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  activeSection === item.id
-                    ? "bg-blue-50 text-blue-600 font-semibold"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-blue-600"
-                }`}
+                href="#register"
+                onClick={(event) => handleNavClick(event, "register")}
+                className="mt-1 flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
               >
-                {item.label}
+                <Send className="h-4 w-4" />
+                <span>QR ဖြင့် Register</span>
               </a>
-            ))}
-            <a
-              href="#register"
-              onClick={(event) => handleNavClick(event, "register")}
-              className="mt-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-2 rounded-lg flex items-center justify-center space-x-2 transition-all"
-            >
-              <Send className="w-4 h-4" />
-              <span>QR ဖြင့် Register</span>
-            </a>
+            </div>
           </nav>
         )}
       </header>
 
-   
+      <section
+        id="home"
+        className="relative isolate scroll-mt-20 overflow-hidden bg-[#101B35]"
+      >
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{ backgroundImage: "url(/photo_2026-08-29_20-42-30.jpg)" }}
+          aria-hidden="true"
+        />
+        <div className="hero-gradient absolute inset-0" aria-hidden="true" />
+        <div
+          className="bg-grid bg-grid-fade absolute inset-0 opacity-25"
+          aria-hidden="true"
+        />
+        <div
+          className="glow-float absolute -right-24 top-1/4 h-80 w-80 rounded-full bg-blue-500/20 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl"
+          aria-hidden="true"
+        />
 
-      {/* Hero section3 */}
-      <div
-   id="home"
-   className="hero relative min-h-screen scroll-mt-20 bg-cover bg-center bg-no-repeat"
-  style={{
-    backgroundImage:
-      "url(/photo_2026-08-29_20-42-30.jpg)",
-  }}
->  {/* Background Overlay */}
-  <div className="absolute min-h-screen inset-0 bg-linear-to-r from-white/95 via-white/25 to-white/1"></div>
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-24">
+          <div className="relative z-10 max-w-xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-400/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
+              Smart Tourism
+            </span>
 
- 
-  {/* <div className="hero-content text-neutral-content text-center">
-    <div className="max-w-md">
-      <h1 className="mb-5 text-5xl font-bold">Hello there</h1>
-      <p className="mb-5">
-        Provident cupiditate voluptatem et in. Quaerat fugiat ut assumenda excepturi exercitationem
-        quasi. In deleniti eaque aut repudiandae et a id nisi.
-      </p>
-      <button className="btn btn-primary">Get Started</button>
-    </div>
-  </div> */}
-  <section className="relative  px-4 lg:px-12 py-12 md:py-20">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          
-          {/* Left Content */}
-          <div className="space-y-6">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-[#0F172A] leading-tight">
-              Tourism Assistant Robot
+            <h1 className="mt-6 text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl xl:text-7xl">
+              Tourism Assistant <span className="text-sky-400">Robot</span>
             </h1>
-            <p className="text-lg md:text-xl text-[#0F172A] leading-relaxed font-medium">
-              သင်၏ ခရီးသွားမှုကို အကောင်းဆုံးနှင့် အဆင်ပြေစေရန် ဝန်ဆောင်မှုပေးနေပါသည်။
+
+            <p className="mt-6 max-w-xl text-lg font-medium leading-[1.9] text-slate-200 md:text-xl">
+              သင်၏ ခရီးသွားမှုကို အကောင်းဆုံးနှင့် အဆင်ပြေစေရန်
+              ဝန်ဆောင်မှုပေးနေပါသည်။
             </p>
-            <p className="text-sm md:text-base text-[#0F172A] max-w-lg">
-              QR Code စကန်ဖတ်ပြီး Register လုပ်ပြီး၊ မိမိခရီးစဉ်အတွက် ဝန်ဆောင်မှုများကို ရယူနိုင်ပါသည်။
+            <p className="mt-4 max-w-xl text-sm leading-[1.9] text-slate-400 md:text-base">
+              QR Code စကန်ဖတ်ပြီး Register လုပ်ပြီး၊ မိမိခရီးစဉ်အတွက်
+              ဝန်ဆောင်မှုများကို ရယူနိုင်ပါသည်။
             </p>
 
-            <div className="flex flex-wrap gap-4 pt-4">
+            <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href="#register"
                 onClick={(event) => handleNavClick(event, "register")}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3 rounded-xl flex items-center space-x-2 shadow-lg shadow-blue-500/20 transition-all"
+                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-950/40 transition-all duration-300 hover:-translate-y-0.5 hover:bg-blue-500"
               >
-                <Send className="w-5 h-5" />
-                <span className='cursor-pointer'>QR ဖြင့် Register</span>
+                <Send className="h-4 w-4" />
+                <span>QR ဖြင့် Register</span>
               </a>
               <a
                 href="#information"
                 onClick={(event) => handleNavClick(event, "information")}
-                className="border border-slate-300 hover:border-slate-400 bg-white text-slate-700 font-medium px-6 py-3 rounded-xl flex items-center space-x-2 shadow-sm transition-all"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/10"
               >
-                <Info className="w-5 h-5 text-slate-500" />
-                <span className='cursor-pointer'>အသေးစိတ်ကြည့်ရှုရန်</span>
+                <Info className="h-4 w-4 text-sky-300" />
+                <span>အသေးစိတ်ကြည့်ရှုရန်</span>
               </a>
             </div>
 
-            <div className="pt-4">
-              <p className="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-1">Location</p>
-              <p className="text-sm font-semibold text-amber-600">UNIVERSITY OF COMPUTER STUDIES (PYAY)</p>
-            </div>
-          </div>
-
-          {/* Right Image Box */}
-          <div className="relative flex justify-center lg:justify-end">
-            <div className="relative w-full max-w-md bg-slate-200/60 rounded-3xl p-4 overflow-hidden shadow-xl">
-            <img 
-                src="/photo_2026-08-29_19-26-10-removebg-preview.png" 
-                alt="Tourism Assistant Robot" 
-                className="w-full h-auto object-cover rounded-2xl"
-              />
-              <div className="absolute bottom-6 left-6 right-6 bg-blue-600/90 backdrop-blur-md text-white p-4 rounded-xl shadow-lg">
-                <p className="text-xs opacity-80">မင်္ဂလာပါ၊ ကျွန်ုပ်တို့၏</p>
-                <p className="font-bold text-sm">Tourism Assistant Robot</p>
-                <p className="text-xs mt-1 text-blue-100">မှ ကြိုဆိုပါတယ်။</p>
+            <div className="mt-8 inline-flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 backdrop-blur">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600/20 text-sky-300">
+                <MapPin className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+                  Location
+                </p>
+                <p className="text-xs font-semibold text-white sm:text-sm">
+                  UNIVERSITY OF COMPUTER STUDIES (PYAY)
+                </p>
               </div>
             </div>
           </div>
 
+          <div className="relative z-10 flex w-full items-center justify-center lg:justify-end">
+            <div className="relative w-full max-w-lg">
+              <div
+                className="glow-float absolute -inset-7 rounded-[3rem] bg-blue-500/20 blur-3xl"
+                aria-hidden="true"
+              />
+              <div className="robot-card-float relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.05] p-3 shadow-2xl shadow-blue-950/50 backdrop-blur-sm">
+                <div className="relative flex min-h-[330px] items-center justify-center overflow-hidden rounded-[1.5rem] bg-[#0B1224] p-4 sm:min-h-[400px]">
+                  <div
+                    className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(56,189,248,0.22),transparent_58%)]"
+                    aria-hidden="true"
+                  />
+                  <div
+                    className="bg-grid bg-grid-fade absolute inset-0 opacity-30"
+                    aria-hidden="true"
+                  />
+                  <img
+                    src="/photo_2026-08-29_19-26-10-removebg-preview.png"
+                    alt="Tourism Assistant Robot"
+                    className="relative z-10 max-h-[320px] w-auto max-w-full object-contain sm:max-h-[390px]"
+                  />
+                </div>
+
+                <div className="mt-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-base">
+                    🤖
+                  </span>
+                  <div>
+                    <p className="text-[11px] text-slate-400">
+                      မင်္ဂလာပါ၊ ကျွန်ုပ်တို့၏
+                    </p>
+                    <p className="text-sm font-bold text-white">
+                      Tourism Assistant Robot
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      မှ ကြိုဆိုပါတယ်။
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
-       <div className="hero-overlay"></div>
-</div>
 
-      {/* 3. How it Works / Registration Step Section */}
-      <section id="register" className="px-4 lg:px-12 py-12 max-w-7xl mx-auto scroll-mt-20">
-        <div className="bg-white rounded-3xl p-6 md:p-10 shadow-sm border border-slate-100 grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
-          
-          <div className="lg:col-span-2 space-y-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
+      <section
+        id="register"
+        className="relative scroll-mt-20 overflow-hidden bg-white py-16 md:py-24"
+      >
+        <div
+          className="pointer-events-none absolute -left-32 top-20 h-72 w-72 rounded-full bg-blue-50 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-600">
+              QR Registration
+            </span>
+            <h2 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-slate-900 md:text-4xl">
               QR Code စကန်ဖတ် <br />
-              <span className="text-blue-600">အလွယ်တကူ Register ဝင်ပါ</span>
+              <span className="text-blue-600">
+                အလွယ်တကူ Register ဝင်ပါ
+              </span>
             </h2>
 
-            {/* Steps Flow */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 items-center">
-              {[
-                { icon: QrCode, label: "QR Code စကန်ဖတ်ပါ" },
-                { icon: Send, label: "Bot နှင့် ဆက်သွယ်ပါ" },
-                { icon: Calendar, label: "Register လုပ်ပါ" },
-                { icon: Luggage, label: "ဝန်ဆောင်မှုများကို ရွေးချယ်ပါ" }
-              ].map((step, idx) => (
-                <div key={idx} className="flex items-center">
-                  <div className="flex flex-col items-center text-center space-y-2 w-full">
-                    <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
-                      <step.icon className="w-6 h-6" />
-                    </div>
-                    <span className="text-xs font-semibold text-slate-700">{step.label}</span>
+            <ol className="mt-8 space-y-5">
+              {REGISTRATION_STEPS.map((step, idx) => (
+                <li key={idx} className="relative flex items-center gap-4">
+                  {idx < REGISTRATION_STEPS.length - 1 && (
+                    <span
+                      className="absolute left-6 top-12 h-[calc(100%-0.5rem)] w-px bg-gradient-to-b from-blue-200 to-blue-100"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 text-blue-600 shadow-sm">
+                    <step.icon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-500">
+                      Step {idx + 1}
+                    </p>
+                    <p className="mt-0.5 text-sm font-semibold text-slate-800">
+                      {step.label}
+                    </p>
                   </div>
-                  {idx < 3 && <ChevronRight className="hidden md:block w-5 h-5 text-slate-300 ml-2" />}
-                </div>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
 
-          {/* Telegram QR Display Box */}
-          <div className="bg-linear-to-br from-blue-500 to-blue-600 text-white rounded-2xl p-6 flex flex-col items-center text-center shadow-lg">
-            <div className="bg-white p-3 rounded-xl mb-3 shadow-inner">
-              {/* <QrCode className="w-32 h-32 text-slate-800" /> */}
-              <img className="w-32 h-42 text-slate-800" src="/photo_2026-08-29_19-26-16-removebg-preview (1).png" alt="img" />
-            </div>
-            <p className="font-bold text-lg">@PYAE_1_BOT</p>
-            <p className="text-xs text-blue-100 mt-1">Telegram Bot မှတစ်ဆင့် တိုက်ရိုက်ချိတ်ဆက်နိုင်ပါသည်။</p>
-          </div>
+          <div className="relative mx-auto w-full max-w-md">
+            <div
+              className="absolute -inset-5 rounded-[2.5rem] bg-blue-100/80 blur-2xl"
+              aria-hidden="true"
+            />
+            <div className="relative overflow-hidden rounded-[2rem] border border-blue-500/20 bg-gradient-to-br from-[#1D4ED8] via-blue-600 to-blue-700 p-6 text-center text-white shadow-2xl shadow-blue-600/25 sm:p-8">
+              <div
+                className="bg-grid absolute inset-0 opacity-10"
+                aria-hidden="true"
+              />
+              <div className="relative">
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-50 ring-1 ring-white/20">
+                  <QrCode className="h-3.5 w-3.5" />
+                  Scan to Register
+                </span>
 
+                <div className="mx-auto mt-6 w-fit rounded-3xl bg-white p-4 shadow-xl">
+                  <img
+                    src="/photo_2026-08-29_19-26-16-removebg-preview (1).png"
+                    alt="Telegram Bot QR Code"
+                    className="h-40 w-auto object-contain sm:h-48"
+                  />
+                </div>
+
+                <p className="mt-5 text-xl font-bold tracking-tight">
+                  @PYAE_1_BOT
+                </p>
+                <p className="mx-auto mt-2 max-w-xs text-xs leading-[1.8] text-blue-100 sm:text-sm">
+                  Telegram Bot မှတစ်ဆင့် တိုက်ရိုက်ချိတ်ဆက်နိုင်ပါသည်။
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 4. Services Section */}
-      <section id="services" className="px-4 lg:px-12 py-12 max-w-7xl mx-auto scroll-mt-20">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl font-bold text-slate-900">ဝန်ဆောင်မှုများ</h2>
-        </div>
+      <section
+        id="services"
+        className="relative scroll-mt-20 bg-slate-50 py-16 md:py-24"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-600">
+              Our Services
+            </span>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
+              ဝန်ဆောင်မှုများ
+            </h2>
+            <p className="mt-3 text-sm leading-[1.9] text-slate-500">
+              ခရီးသွားများအတွက် အဆင်ပြေဆုံး ဝန်ဆောင်မှုများကို
+              ဖန်တီးပေးနေပါသည်။
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
-          {[
-            { title: "ခရီးသွား မိတ်ဆွေ", desc: "နေရာဒေသဆိုင်ရာ အချက်အလက်များကို သိရှိနိုင်ခြင်း", icon: Plane, bg: "bg-blue-600", active: true ,Image:"/photo_2026-08-29_21-10-59.jpg"},
-            { title: "လေယာဉ်ဧည့်ကြို", desc: "လေယာဉ်ခရီးစဉ်အချက်အလက်များနှင့် လမ်းညွှန်မှုပေးခြင်း", icon: Car, bg: "bg-blue-600", active: true ,Image:"/photo_2026-08-29_20-11-46.jpg"},
-            { title: "University of Computer Studies (Pyay)", desc: "ကျောင်းတွင်း လမ်းညွှန်မှုများနှင့် သတင်းအချက်အလက်များ", icon: Building2,  active: true,bg: "bg-blue-600", Image:"/photo_2026-08-29_19-39-20.jpg" },
-            { title: "Tourist Guide", desc: "ခရီးစဉ်ဆိုင်ရာ လမ်းညွှန်မှုများပေးခြင်း", icon: Compass, bg: "bg-blue-600", active: true ,Image:"/photo_2026-08-29_20-37-22.jpg"},
-            { title: "General Assistance", desc: "အထွေထွေအကူအညီများ ပေးအပ်ခြင်း", icon: User, bg: "bg-blue-600", active: true, Image:"https://th.bing.com/th/id/OIP.serBYchfF6NI0GX2BRsj3wHaE8?w=231&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3" },
-            ].map((service, i) => (
-            <div 
-              key={i} 
-              className={`rounded-2xl p-4 bg-white border object-cover bg-cover ${
-                service.active ? 'border-blue-500 ring-2 ring-blue-500/20 shadow-lg' : 'border-slate-100 shadow-sm'
-              } hover:shadow-md transition-all flex flex-col justify-between`}
-            >
-              <div>
-                <div className="relative md:h-50 h-50 object-cover rounded-xl overflow-hidden mb-4 bg-slate-100">
-                  <img src={service.Image} alt={service.title} className="w-full h-full object-cover" />
-                  <div className={`absolute top-2 left-2 p-2 rounded-lg text-white ${service.bg}`}>
-                    <service.icon className="w-4 h-4" />
+          <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {SERVICES.map((service, idx) => (
+              <article
+                key={idx}
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-900/10"
+              >
+                <div className="relative h-48 overflow-hidden bg-slate-100">
+                  <img
+                    src={service.image}
+                    alt={service.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
+                  <div className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-600/30">
+                    <service.icon className="h-5 w-5" />
                   </div>
                 </div>
-                <h3 className="font-bold text-sm text-slate-800 mb-2">{service.title}</h3>
-                <p className="text-xs text-slate-500 leading-relaxed">{service.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-  </section>
-
-      {/* 5. Features Grid (Dark Blue Banner) */}
-      <section id="information" className="bg-slate-900 text-white py-8 px-4 lg:px-12 my-8 scroll-mt-20">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
-          {[
-            { icon: ShieldCheck, title: "လုံခြုံစိတ်ချရမှု", desc: "အချက်အလက်များကို လုံခြုံစွာ ထိန်းသိမ်းပေးခြင်း" },
-            { icon: Clock, title: "အချိန်ကုန်သက်သာသော", desc: "လျှင်မြန်စွာ ဝန်ဆောင်မှုပေးခြင်း" },
-            { icon: Headphones, title: "24/7 အချိန်မရွေး", desc: "အမြဲတမ်း အကူအညီပေးခြင်း" },
-            { icon: Star, title: "အရည်အသွေးမြင့်မား", desc: "အကောင်းဆုံး ဝန်ဆောင်မှု ပေးအပ်ခြင်း" },
-          ].map((item, idx) => (
-            <div key={idx} className="flex items-start space-x-3">
-              <div className="p-2 bg-slate-800 rounded-lg text-blue-400 shrink-0">
-                <item.icon className="w-6 h-6" />
-              </div>
-              <div>
-                <h4 className="font-semibold text-sm">{item.title}</h4>
-                <p className="text-xs text-slate-400 mt-1">{item.desc}</p>
-              </div>
-            </div>
-          ))}
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="text-sm font-bold leading-snug text-slate-900">
+                    {service.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-[1.8] text-slate-500">
+                    {service.desc}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 6. Stats Section */}
-      <section className="px-4 lg:px-12 py-8 max-w-7xl mx-auto">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-          {[
-            { icon: Users, stat: "10,000+", label: "ကျေနပ်မှုရှိသော အသုံးပြုသူများ" },
-            { icon: Briefcase, stat: "5,000+", label: "တောင်ပြုခဲ့သော ခရီးစဉ်များ" },
-            { icon: Award, stat: "50+", label: "ဝန်ဆောင်မှုအမျိုးအစားများ" },
-            { icon: Star, stat: "4.9/5", label: "အသုံးပြုသူ သုံးသပ်ချက်များ" },
-          ].map((stat, idx) => (
-            <div key={idx} className="p-4 bg-white rounded-2xl border border-slate-100 shadow-sm flex flex-col items-center">
-              <stat.icon className="w-6 h-6 text-blue-600 mb-2" />
-              <span className="text-2xl font-extrabold text-slate-800">{stat.stat}</span>
-              <span className="text-xs text-slate-500 mt-1">{stat.label}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <section
+        id="information"
+        className="relative scroll-mt-20 overflow-hidden bg-[#101B35] py-16 text-white md:py-24"
+      >
+        <div
+          className="bg-grid bg-grid-fade absolute inset-0 opacity-30"
+          aria-hidden="true"
+        />
+        <div
+          className="glow-float absolute -right-20 top-10 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-400">
+              Information
+            </span>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-white md:text-4xl">
+              အခြားအကြောင်းအရာများ
+            </h2>
+          </div>
 
-      {/* 7. Bottom Call to Action Banner */}
-      <section className="px-4 lg:px-12 py-8 max-w-7xl mx-auto">
-        <div className="bg-linear-to-r from-blue-600 to-blue-700 rounded-3xl p-6 md:p-10 text-white flex flex-col md:flex-row items-center justify-between shadow-xl relative overflow-hidden">
-          <div className="space-y-2 z-10 text-center md:text-left mb-6 md:mb-0">
-            <h3 className="text-2xl md:text-3xl font-bold">အခုပဲ Tourism Assistant Robot</h3>
-           <p className="text-blue-100 text-sm">QR Code စကန်ဖတ်ပြီး ဝန်ဆောင်မှုများကို ရယူလိုက်ပါ။</p>
-            <div className="pt-2">
-              <a
-                href="#register"
-                onClick={(event) => handleNavClick(event, "register")}
-                className="bg-white text-blue-600 font-semibold px-5 py-2.5 rounded-xl shadow hover:bg-blue-50 transition-all inline-flex items-center space-x-2"
+          <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map((feature, idx) => (
+              <div
+                key={idx}
+                className="group rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-400/30 hover:bg-white/[0.07]"
               >
-                <Send className="w-4 h-4" />
-                <span>QR ဖြင့် Register</span>
-              </a>
-            </div>
-          </div>
-          <div className="relative z-10 w-32 h-32 bg-white/10 rounded-2xl p-2 flex items-center justify-center backdrop-blur-sm border border-white/20">
-            {/* <QrCode className="w-24 h-24 text-white" /> */}
-              <img className="w-42 h-42 text-slate-800" src="/photo_2026-08-29_19-26-16-removebg-preview (1).png" alt="img" />
-
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600/20 text-sky-400 ring-1 ring-sky-400/20 transition-colors duration-300 group-hover:bg-blue-600 group-hover:text-white">
+                  <feature.icon className="h-5 w-5" />
+                </div>
+                <h3 className="mt-5 text-base font-semibold text-white">
+                  {feature.title}
+                </h3>
+                <p className="mt-2 text-xs leading-[1.8] text-slate-400">
+                  {feature.desc}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 8. FAQ Section */}
-      <section id="faq" className="px-4 lg:px-12 py-12 max-w-7xl mx-auto scroll-mt-20">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl font-bold text-slate-900">အမေးအဖြေများ</h2>
-          <p className="text-sm text-slate-500 mt-2">
-            Tourism Assistant Robot အသုံးပြုခြင်းနှင့် ပတ်သက်သော မေးခွန်းများ
+      <section className="bg-white py-16 md:py-24" aria-label="Statistics">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-blue-600">
+            Statistics
           </p>
-        </div>
-
-        <div className="space-y-3 max-w-3xl mx-auto">
-          {FAQS.map((faq, idx) => (
-            <details
-              key={idx}
-              className="group bg-white rounded-2xl border border-slate-100 shadow-sm open:shadow-md transition-shadow"
-            >
-              <summary className="flex items-center justify-between gap-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden px-5 py-4">
-                <span className="font-semibold text-sm text-slate-800">
-                  {faq.question}
-                </span>
-                <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="px-5 pb-4 text-xs leading-relaxed text-slate-500">
-                {faq.answer}
-              </p>
-            </details>
-          ))}
+          <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+            {STATS.map((stat, idx) => (
+              <div
+                key={idx}
+                className="group rounded-3xl border border-slate-200/80 bg-slate-50/80 p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:bg-white hover:shadow-lg hover:shadow-blue-900/5"
+              >
+                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 transition-colors duration-300 group-hover:bg-blue-600 group-hover:text-white">
+                  <stat.icon className="h-5 w-5" />
+                </div>
+                <p className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900">
+                  {stat.stat}
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 9. Footer */}
-      <footer id="contact" className="bg-slate-950 text-slate-400 py-12 px-4 lg:px-12 border-t border-slate-800 text-xs scroll-mt-20">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-          
-          <div className="space-y-3">
-            <div className="flex items-center space-x-2 text-white font-bold text-base">
-              <span>🤖 Tourism Assistant Robot</span>
+      <section className="bg-slate-50 py-16 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-blue-600 via-blue-600 to-blue-800 p-8 shadow-2xl shadow-blue-900/20 md:p-12">
+            <div
+              className="bg-grid absolute inset-0 opacity-10"
+              aria-hidden="true"
+            />
+            <div
+              className="glow-float absolute -right-24 -top-24 h-72 w-72 rounded-full bg-sky-400/20 blur-3xl"
+              aria-hidden="true"
+            />
+            <div className="relative grid items-center gap-8 md:grid-cols-[1fr_auto] md:gap-12">
+              <div className="text-center md:text-left">
+                <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl md:text-4xl">
+                  အခုပဲ Tourism Assistant Robot
+                </h2>
+                <p className="mt-3 text-sm leading-[1.9] text-blue-100 md:text-base">
+                  QR Code စကန်ဖတ်ပြီး ဝန်ဆောင်မှုများကို
+                  ရယူလိုက်ပါ။
+                </p>
+                <div className="mt-6">
+                  <a
+                    href="#register"
+                    onClick={(event) => handleNavClick(event, "register")}
+                    className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-700 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-blue-50"
+                  >
+                    <Send className="h-4 w-4" />
+                    <span>QR ဖြင့် Register</span>
+                  </a>
+                </div>
+              </div>
+
+              <div className="mx-auto rounded-3xl border border-white/20 bg-white/10 p-3 backdrop-blur-sm">
+                <div className="rounded-2xl bg-white p-3 shadow-xl">
+                  <img
+                    src="/photo_2026-08-29_19-26-16-removebg-preview (1).png"
+                    alt="Telegram Bot QR Code"
+                    className="h-36 w-auto object-contain sm:h-40"
+                  />
+                </div>
+              </div>
             </div>
-            <p className="leading-relaxed">
-              ခရီးသွားများအတွက် အဆင်ပြေဆုံး ဝန်ဆောင်မှုများကို ဖန်တီးပေးနေပါသည်။
-            </p>
-            <div className="flex space-x-3 pt-2">
-              {/* <a href="#" className="p-2 bg-slate-900 rounded-full hover:text-white"><Facebook className="w-4 h-4" /></a> */}
-              <span className="p-2 bg-slate-900 rounded-full hover:text-white"><Globe className="w-4 h-4" /></span>
-              {/* <a href="#" className="p-2 bg-slate-900 rounded-full hover:text-white"><Youtube className="w-4 h-4" /></a> */}
-              <span className="p-2 bg-slate-900 rounded-full hover:text-white"><SendHorizontal className="w-4 h-4" /></span>
-            </div>
           </div>
-
-          <div>
-            <h4 className="text-white font-semibold mb-3">ဝန်ဆောင်မှုများ</h4>
-            <ul className="space-y-2">
-              <li>
-                <a href="#register" onClick={(event) => handleNavClick(event, "register")} className="hover:text-white">
-                  အသုံးပြုပုံလမ်းညွှန်
-                </a>
-              </li>
-              <li>
-                <a href="#faq" onClick={(event) => handleNavClick(event, "faq")} className="hover:text-white">
-                  မကြာခဏမေးလေ့ရှိသော မေးခွန်းများ
-                </a>
-              </li>
-              <li>
-                <a href="#information" onClick={(event) => handleNavClick(event, "information")} className="hover:text-white">
-                  သတင်းအချက်အလက်များ
-                </a>
-              </li>
-              <li>
-                <a href="#contact" onClick={(event) => handleNavClick(event, "contact")} className="hover:text-white">
-                  ဆက်သွယ်ရန်
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-white font-semibold mb-3">ကျောင်းဆင်းဝန်းကျင်</h4>
-            <p className="mb-2">University of Computer Studies (Pyay)</p>
-            <p className="leading-relaxed text-slate-500">
-              ကွန်ပျူတာတက္ကသိုလ်(ပြည်)၏ ဝန်ဆောင်မှုများနှင့် အချက်အလက်များ
-            </p>
-          </div>
-
-          <div>
-            <h4 className="text-white font-semibold mb-3">ဆက်သွယ်ရန်</h4>
-            <ul className="space-y-2">
-              <li className="flex items-center space-x-2">
-                <Phone className="w-4 h-4 text-blue-500" />
-                <span>09 662 488 138</span>
-              </li>
-              <li className="flex items-center space-x-2">
-                <Mail className="w-4 h-4 text-blue-500" />
-                <span>myintmyatthu11.2011@gmail.com</span>
-              </li>
-              <li className="flex items-center space-x-2">
-                <MapPin className="w-4 h-4 text-blue-500" />
-                <span>မြန်မာနိုင်ငံ, ပြည်မြို့</span>
-              </li>
-            </ul>
-          </div>
-
         </div>
+      </section>
 
-        <div className="max-w-7xl mx-auto pt-6 border-t border-slate-900 flex flex-col sm:flex-row justify-between items-center text-slate-500">
-          <p>© 2024 Tourism Assistant Robot. All rights reserved.</p>
+      <section
+        id="faq"
+        className="scroll-mt-20 bg-white py-16 md:py-24"
+      >
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-600">
+              FAQ
+            </span>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
+              အမေးအဖြေများ
+            </h2>
+            <p className="mt-3 text-sm leading-[1.9] text-slate-500">
+              Tourism Assistant Robot အသုံးပြုခြင်းနှင့် ပတ်သက်သော
+              မေးခွန်းများ
+            </p>
+          </div>
+
+          <div className="mt-10 space-y-3">
+            {FAQS.map((faq, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={idx}
+                  className={`overflow-hidden rounded-2xl border transition-all duration-300 ${
+                    isOpen
+                      ? "border-blue-200 bg-blue-50/40 shadow-lg shadow-blue-900/5"
+                      : "border-slate-200 bg-white hover:border-blue-200"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-panel-${idx}`}
+                    id={`faq-button-${idx}`}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6"
+                  >
+                    <span className="text-sm font-semibold leading-[1.8] text-slate-900">
+                      {faq.question}
+                    </span>
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
+                        isOpen
+                          ? "bg-blue-600 text-white"
+                          : "bg-slate-100 text-slate-500"
+                      }`}
+                    >
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform duration-300 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </span>
+                  </button>
+                  <div
+                    id={`faq-panel-${idx}`}
+                    role="region"
+                    aria-labelledby={`faq-button-${idx}`}
+                    aria-hidden={!isOpen}
+                    className={`grid transition-all duration-300 ease-out ${
+                      isOpen
+                        ? "grid-rows-[1fr] opacity-100"
+                        : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="px-5 pb-5 text-xs leading-[1.9] text-slate-600 sm:px-6">
+                        {faq.answer}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <footer
+        id="contact"
+        className="relative scroll-mt-20 overflow-hidden bg-[#0B1224] text-slate-400"
+      >
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/70 to-transparent" />
+        <div
+          className="pointer-events-none absolute -right-32 top-0 h-80 w-80 rounded-full bg-blue-600/10 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-4">
+              <div className="flex items-center gap-2.5 text-white">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-base shadow-lg shadow-blue-600/25">
+                  🤖
+                </span>
+                <span className="text-sm font-bold tracking-tight">
+                  Tourism Assistant Robot
+                </span>
+              </div>
+              <p className="max-w-xs text-xs leading-[1.9] text-slate-400">
+                ခရီးသွားများအတွက် အဆင်ပြေဆုံး ဝန်ဆောင်မှုများကို
+                ဖန်တီးပေးနေပါသည်။
+              </p>
+              <div className="flex gap-2.5 pt-1">
+                <span
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-slate-400 ring-1 ring-white/10"
+                  aria-hidden="true"
+                >
+                  <Globe className="h-4 w-4" />
+                </span>
+                <span
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-slate-400 ring-1 ring-white/10"
+                  aria-hidden="true"
+                >
+                  <SendHorizontal className="h-4 w-4" />
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="text-sm font-semibold text-white">
+                ဝန်ဆောင်မှုများ
+              </h4>
+              <ul className="mt-4 space-y-2.5 text-xs">
+                <li>
+                  <a
+                    href="#register"
+                    onClick={(event) => handleNavClick(event, "register")}
+                    className="inline-block transition-colors hover:text-white"
+                  >
+                    အသုံးပြုပုံလမ်းညွှန်
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#faq"
+                    onClick={(event) => handleNavClick(event, "faq")}
+                    className="inline-block transition-colors hover:text-white"
+                  >
+                    မကြာခဏမေးလေ့ရှိသော မေးခွန်းများ
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#information"
+                    onClick={(event) =>
+                      handleNavClick(event, "information")
+                    }
+                    className="inline-block transition-colors hover:text-white"
+                  >
+                    သတင်းအချက်အလက်များ
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#contact"
+                    onClick={(event) => handleNavClick(event, "contact")}
+                    className="inline-block transition-colors hover:text-white"
+                  >
+                    ဆက်သွယ်ရန်
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-sm font-semibold text-white">
+                ကျောင်းဆင်းဝန်းကျင်
+              </h4>
+              <p className="mt-4 text-sm font-medium text-slate-200">
+                University of Computer Studies (Pyay)
+              </p>
+              <p className="mt-2 text-xs leading-[1.9] text-slate-500">
+                ကွန်ပျူတာတက္ကသိုလ်(ပြည်)၏ ဝန်ဆောင်မှုများနှင့်
+                အချက်အလက်များ
+              </p>
+            </div>
+
+            <div>
+              <h4 className="text-sm font-semibold text-white">
+                ဆက်သွယ်ရန်
+              </h4>
+              <ul className="mt-4 space-y-3 text-xs">
+                <li className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600/10 text-blue-400">
+                    <Phone className="h-4 w-4" />
+                  </span>
+                  <a
+                    href="tel:09662488138"
+                    className="pt-1.5 text-slate-300 transition-colors hover:text-white"
+                  >
+                    09 662 488 138
+                  </a>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600/10 text-blue-400">
+                    <Mail className="h-4 w-4" />
+                  </span>
+                  <a
+                    href="mailto:myintmyatthu11.2011@gmail.com"
+                    className="break-all pt-1.5 text-slate-300 transition-colors hover:text-white"
+                  >
+                    myintmyatthu11.2011@gmail.com
+                  </a>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600/10 text-blue-400">
+                    <MapPin className="h-4 w-4" />
+                  </span>
+                  <span className="pt-1.5 text-slate-300">
+                    မြန်မာနိုင်ငံ, ပြည်မြို့
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row">
+            <p>© 2024 Tourism Assistant Robot. All rights reserved.</p>
+          </div>
         </div>
       </footer>
-
     </div>
   );
 }
